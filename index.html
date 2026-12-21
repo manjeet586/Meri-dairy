@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>मेरी डायरी</title>
+<meta name="claude:search" content="हाथ से लिखने वाली निजी डायरी ऐप। लाइनदार, सादे, ग्रिड या बिंदु वाले कागज़ पर पेन, ब्रश, हाइलाइटर, रेखा, चौकोर और गोला बनाएँ, कई रंग और मोटाई चुनें, स्टिकर और टेक्स्ट लगाएँ, रबर और अनडू चलाएँ। पेंटिंग और स्केच भी हो सकते हैं। पासवर्ड से लॉक और एन्क्रिप्टेड, हर तारीख का अलग पन्ना। असली नोटबुक जैसा दिखता है।">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="डायरी">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#26363D">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;600&family=Tiro+Devanagari+Hindi&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  --desk:#26363D;--desk2:#33474F;--chrome:#E8EEF0;--paper:#F5F3EE;--rule:#B5C8D8;--margin:#D9A5A1;--ink:#1B1B1F;--accent:#8FD0D8;--danger:#F0907E;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--desk);color:var(--chrome);font-family:'Hind','Noto Sans Devanagari',system-ui,sans-serif;font-size:17px}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--desk);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;max-width:760px;margin:0 auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--desk);z-index:10}
+.nav{display:flex;align-items:center;gap:6px}
+.ib{background:var(--desk2);color:var(--chrome);border:0;border-radius:10px;min-width:44px;height:44px;padding:0 12px}
+#dlabel{font-family:'Tiro Devanagari Hindi',serif;font-size:1.05rem;text-align:center;flex:1;min-width:0;background:none;border:0;color:var(--chrome);height:44px}
+#jump{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+main{max-width:760px;margin:0 auto;padding:4px 4px 96px}
+#sheet{position:relative;border-radius:4px 10px 10px 4px;overflow:hidden;box-shadow:0 1px 0 #fff3 inset,0 10px 24px #0007,-4px 0 0 #0003;
+  background-color:var(--paper);
+  --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");background-image:var(--noise);}
+#sheet.p-ruled{background-image:linear-gradient(90deg,transparent 46px,var(--margin) 46px,var(--margin) 47.5px,transparent 47.5px),repeating-linear-gradient(to bottom,transparent 0,transparent 37px,var(--rule) 37px,var(--rule) 38px),var(--noise)}
+#sheet.p-grid{background-image:linear-gradient(to right,var(--rule) 1px,transparent 1px),linear-gradient(to bottom,var(--rule) 1px,transparent 1px),var(--noise);background-size:24px 24px,24px 24px,auto}
+#sheet.p-dots{background-image:radial-gradient(circle,#7F98AB 1.3px,transparent 1.7px),var(--noise);background-size:24px 24px,auto;background-position:12px 12px,0 0}
+#ti{position:absolute;z-index:3;background:#fff5;border:1px dashed #7F98AB;padding:0 2px;margin:0;line-height:1.25;font-family:'Hind','Noto Sans Devanagari',sans-serif;outline:0}
+#ti[hidden]{display:none}
+.sk{height:42px;font-size:1.4rem;background:#0003;border:0;border-radius:8px;padding:0}
+.sk[aria-pressed=true]{background:var(--accent)}
+.stk{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:10px}
+.pp{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.pp .tool{background:#0003;font-size:.9rem;padding:0 4px}
+.pp .tool[aria-pressed=true]{background:var(--accent);color:#08181B}
+
+#sheet::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0002,transparent 14px,transparent calc(100% - 20px),#0001);}
+#sheet::after{content:"";position:absolute;left:0;top:0;bottom:0;width:18px;pointer-events:none;background:radial-gradient(circle at 8px 50%,#26363D 0,#26363D 4px,transparent 4.5px) 0 14px/18px 56px repeat-y;opacity:.85}
+#pd{position:absolute;right:14px;top:14px;color:#8A8A92;font-family:'Tiro Devanagari Hindi',serif;font-size:.95rem;pointer-events:none}
+canvas{display:block;width:100%;touch-action:none;cursor:crosshair;position:relative}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--desk);padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));border-top:1px solid #0004}
+#bar .in{max-width:760px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pen{width:44px;height:44px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center}
+.pen i{width:26px;height:26px;border-radius:50%;display:block;border:2px solid transparent;background:currentColor}
+.pen[aria-pressed=true]{background:var(--desk2)}
+.pen[aria-pressed=true] i{border-color:#fff}
+.tool{background:transparent;border:0;color:var(--chrome);height:44px;min-width:44px;border-radius:10px;font-size:1.15rem;padding:0 8px}
+.tool[aria-pressed=true]{background:var(--desk2)}
+.tool.warn{color:var(--danger);font-size:.95rem}
+.pbtn{position:relative}
+.dotc{width:26px;height:26px;border-radius:50%;display:block;border:2px solid #fff;margin:auto}
+#pn{max-width:760px;margin:0 auto 6px;background:var(--desk2);border-radius:12px;padding:10px;max-height:46vh;overflow:auto}
+#pn[hidden]{display:none}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tg .tool{background:#0003;font-size:.9rem;padding:0 4px}
+.tg .tool[aria-pressed=true]{background:var(--accent);color:#08181B}
+.sz{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.sz input{flex:1;height:32px}
+#pv{width:44px;height:44px;display:grid;place-items:center}
+#pv i{display:block;border-radius:50%;background:#000}
+.pl{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px}
+.sw{height:38px;border-radius:50%;border:2px solid #0006;padding:0}
+.sw[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 2px var(--accent)}
+.cu{display:flex;align-items:center;gap:10px;font-size:.95rem}
+.cu input{width:48px;height:36px;padding:0;border:0;background:none}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lk2{width:100%;height:44px;margin-top:10px;background:transparent!important;color:var(--chrome)!important;border:1px solid #4B6670!important;font-weight:400!important}
+.tg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.tg2 .tool{background:#0003;font-size:.9rem}
+#lock{position:fixed;inset:0;z-index:20;background:var(--desk);display:none;align-items:center;justify-content:center;padding:24px}
+#lock.on{display:flex}
+.cover{width:100%;max-width:340px;background:#1D2A30;border:1px solid #4B6670;border-radius:14px;padding:26px 22px;text-align:center}
+.cover h1{font-family:'Tiro Devanagari Hindi',serif;font-weight:400;font-size:2rem;margin:0 0 4px}
+.cover p{margin:0 0 16px;color:#A9BBC2;font-size:.95rem}
+.cover input{width:100%;background:#0F171A;color:var(--chrome);border:1px solid #4B6670;border-radius:10px;padding:12px;margin-bottom:10px;text-align:center}
+.cover button{width:100%;height:48px;border:0;border-radius:10px;background:var(--accent);color:#08181B;font-weight:600}
+#msg{min-height:1.4em;color:var(--danger);font-size:.92rem;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="lock" class="on"><form class="cover" id="lf" onsubmit="return false">
+  <h1>मेरी डायरी</h1>
+  <p id="lp">पासवर्ड डालकर खोलिए</p>
+  <input id="pw" type="password" autocomplete="off" placeholder="पासवर्ड" aria-label="पासवर्ड">
+  <input id="pw2" type="password" autocomplete="off" placeholder="पासवर्ड दोबारा" aria-label="पासवर्ड दोबारा" hidden>
+  <button id="go" type="submit">खोलें</button>
+  <button type="button" class="lk2" id="rs">बैकअप से वापस लाएँ</button>
+  <input type="file" id="rf" accept=".json,application/json" hidden>
+  <div id="msg" role="status" aria-live="polite"></div>
+</form></div>
+
+<header>
+  <div class="nav"><button class="ib" id="prev" aria-label="पिछला दिन">‹</button></div>
+  <button id="dlabel" aria-label="तारीख चुनें"></button>
+  <input id="jump" type="date" aria-label="तारीख">
+  <div class="nav"><button class="ib" id="next" aria-label="अगला दिन">›</button></div>
+</header>
+<main>
+  <div id="sheet"><div id="pd"></div><canvas id="ink" aria-label="लिखने का पन्ना"></canvas><input id="ti" hidden aria-label="टेक्स्ट लिखिए" autocomplete="off"></div>
+</main>
+<div id="bar">
+<div id="pn" hidden>
+  <div class="tg">
+    <button class="tool" data-t="pen">पेन</button><button class="tool" data-t="brush">ब्रश</button>
+    <button class="tool" data-t="hl">हाइलाइटर</button><button class="tool" data-t="er">रबर</button>
+    <button class="tool" data-t="line">रेखा</button><button class="tool" data-t="rect">चौकोर</button>
+    <button class="tool" data-t="oval">गोला</button><button class="tool" id="fl" aria-pressed="false">भरा हुआ</button>
+    <button class="tool" data-t="txt">टेक्स्ट</button><button class="tool" data-t="stk">स्टिकर</button>
+  </div>
+  <div class="sz"><input id="sl" type="range" min="0.5" max="60" step="0.5" aria-label="मोटाई"><span id="pv"><i></i></span></div>
+  <div class="stk" id="sk"></div>
+  <div class="pp"><button class="tool" data-p="plain">सादा</button><button class="tool" data-p="ruled">लाइन</button><button class="tool" data-p="grid">ग्रिड</button><button class="tool" data-p="dots">बिंदु</button></div>
+  <div class="tg2"><button class="tool" id="bk">बैकअप डाउनलोड करें</button><button class="tool" id="bn" hidden></button></div>
+  <div class="pl" id="pl"></div>
+  <label class="cu"><input id="cc" type="color" value="#1B1B1F"> अपना रंग चुनिए</label>
+</div>
+<div class="in">
+  <button class="tool" data-t="pen" aria-label="पेन">✏️</button>
+  <button class="tool" data-t="brush" aria-label="ब्रश">🖌️</button>
+  <button class="tool" data-t="er" aria-label="रबर">रबर</button>
+  <button class="tool pbtn" id="pb" aria-label="रंग और औज़ार" aria-expanded="false"><i class="dotc" id="cd"></i></button>
+  <button class="tool" id="un" aria-label="पिछला स्ट्रोक वापस">↶</button>
+  <button class="tool warn" id="cl" aria-label="पन्ना साफ़ करें">साफ़</button>
+  <button class="tool" id="lk" aria-label="डायरी बंद करें">🔒</button>
+</div></div>
+
+<script>
+(function(){
+var KEY='diary:vault2',$=function(i){return document.getElementById(i)};
+var enc=new TextEncoder(),dec=new TextDecoder();
+var key=null,salt=null,data=null,cur='',color='#1B1B1F',tool='pen',fill=false,penSeen=false,setup=false;
+var sizes={pen:2.4,brush:9,hl:16,er:26,line:3,rect:3,oval:3,txt:22,stk:40};
+var sticker='⭐',STK=['⭐','❤️','😊','😢','😡','🎉','🌸','🌈','☀️','🌙','🍕','☕','🎵','📍','✅','❗','💡','🎂','🐶','🐱','🌳','✈️','📚','🏠'];
+var COLS=['#1B1B1F','#1F3A9E','#B3261E','#E8590C','#F2B705','#2F9E44','#0C8599','#7048E8','#D6336C','#7B4A2B','#868E96','#FFFFFF'];
+var cv=$('ink'),ctx=cv.getContext('2d'),W=0,H=0,drawing=null,saveT=0,saving=false,again=false;
+
+function b64(buf){var a=new Uint8Array(buf),s='';for(var i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)}
+function unb(s){var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function derive(pw,sl){return crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveKey']).then(function(k){
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:sl,iterations:150000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])})}
+function seal(){
+  if(!key)return Promise.resolve();
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},key,enc.encode(JSON.stringify(data))).then(function(ct){
+    try{localStorage.setItem(KEY,JSON.stringify({s:b64(salt),i:b64(iv),d:b64(ct)}))}catch(e){$('pd').textContent='सहेज नहीं सके'}})}
+function save(now){
+  clearTimeout(saveT);
+  var run=function(){if(saving){again=true;return}saving=true;seal().then(function(){saving=false;if(again){again=false;run()}})};
+  if(now)run();else saveT=setTimeout(run,350);
+}
+
+function iso(d){var m=d.getMonth()+1,x=d.getDate();return d.getFullYear()+'-'+(m<10?'0':'')+m+'-'+(x<10?'0':'')+x}
+function parse(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function shift(n){closeTi();var d=parse(cur);d.setDate(d.getDate()+n);cur=iso(d);showDate()}
+function showDate(){
+  var d=parse(cur),L=d.toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('dlabel').textContent=L;$('pd').textContent=d.toLocaleDateString('hi-IN',{day:'numeric',month:'short'});$('jump').value=cur;applyPaper();redraw();
+}
+function strokes(){return data.pages[cur]||[]}
+
+function size(){
+  var r=$('sheet').getBoundingClientRect();if(!r.width)return;
+  W=r.width;H=Math.round(W*2.1/38)*38;var dpr=window.devicePixelRatio||1;
+  cv.style.height=H+'px';cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);redraw();
+}
+function ew(s){return s.w>8?s.w:26}
+function seg(s,i){
+  var p=s.p,a=p[i-1],b=p[i],t=s.t||'pen';
+  ctx.globalAlpha=1;ctx.globalCompositeOperation=s.e?'destination-out':'source-over';
+  ctx.strokeStyle=s.c;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.lineWidth=s.e?ew(s):(t==='brush'?s.w*(0.7+0.6*b[2]):s.w*(0.6+0.8*b[2]));
+  ctx.shadowBlur=s.e?0:(t==='brush'?s.w*0.3:0.7);ctx.shadowColor=s.c;
+  ctx.beginPath();ctx.moveTo(a[0]*W,a[1]*W);
+  if(i>=2){var z=p[i-2];ctx.moveTo((z[0]+a[0])/2*W,(z[1]+a[1])/2*W);ctx.quadraticCurveTo(a[0]*W,a[1]*W,(a[0]+b[0])/2*W,(a[1]+b[1])/2*W)}
+  else ctx.lineTo(b[0]*W,b[1]*W);
+  ctx.stroke();
+}
+function dot(s){var q=s.p[0];ctx.globalAlpha=1;ctx.globalCompositeOperation=s.e?'destination-out':'source-over';ctx.fillStyle=s.c;ctx.shadowBlur=0;ctx.beginPath();ctx.arc(q[0]*W,q[1]*W,(s.e?ew(s):s.w)/2,0,7);ctx.fill()}
+function shape(s,t){
+  var p=s.p,a=p[0],b=p[p.length-1],x1=a[0]*W,y1=a[1]*W,x2=b[0]*W,y2=b[1]*W;
+  ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=s.w;ctx.beginPath();
+  if(t==='hl'){ctx.globalAlpha=.35;ctx.lineCap='butt';ctx.moveTo(x1,y1);for(var i=1;i<p.length;i++)ctx.lineTo(p[i][0]*W,p[i][1]*W);ctx.stroke();ctx.globalAlpha=1;return}
+  ctx.globalAlpha=1;
+  if(t==='line'){ctx.moveTo(x1,y1);ctx.lineTo(x2,y2)}
+  else if(t==='rect'){ctx.rect(x1,y1,x2-x1,y2-y1)}
+  else{ctx.ellipse((x1+x2)/2,(y1+y2)/2,Math.abs(x2-x1)/2,Math.abs(y2-y1)/2,0,0,7)}
+  if(s.f&&t!=='line')ctx.fill();
+  ctx.stroke();
+}
+function drawS(s){
+  var t=s.t||'pen';
+  if(t==='stk'){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.font=(s.sz*W)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.g,s.x*W,s.y*W);return}
+  if(t==='txt'){ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.shadowBlur=0;ctx.fillStyle=s.c;ctx.font=(s.fs*W)+'px Hind,"Noto Sans Devanagari",sans-serif';ctx.textAlign='left';ctx.textBaseline='top';ctx.fillText(s.tx,s.x*W,s.y*W);return}
+  if(t==='line'||t==='rect'||t==='oval'||t==='hl'){shape(s,t);return}
+  if(s.p.length==1){dot(s);return}
+  for(var i=1;i<s.p.length;i++)seg(s,i);
+}
+function redraw(){
+  if(!data)return;ctx.clearRect(0,0,W,H);
+  strokes().forEach(drawS);
+}
+
+function pt(e){var r=cv.getBoundingClientRect();var pr=e.pointerType==='pen'&&e.pressure?e.pressure:0.5;return[(e.clientX-r.left)/W,(e.clientY-r.top)/W,pr]}
+function commit(s){if(!data.pages[cur])data.pages[cur]=[];data.pages[cur].push(s);save()}
+function applyPaper(){var p=(data.paper&&data.paper[cur])||'ruled';$('sheet').className='p-'+p;document.querySelectorAll('[data-p]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p')===p)})}
+function closeTi(){
+  var ti=$('ti');if(ti.hidden)return;var v=ti.value.trim();ti.hidden=true;
+  if(v){commit({t:'txt',tx:v,c:ti.dataset.c,x:+(+ti.dataset.x).toFixed(4),y:+(+ti.dataset.y).toFixed(4),fs:+(+ti.dataset.fs).toFixed(5)});redraw()}
+}
+cv.addEventListener('click',function(e){
+  if(tool!=='txt'||!data)return;
+  closeTi();$('pn').hidden=true;$('pb').setAttribute('aria-expanded','false');
+  var q=pt(e),ti=$('ti');
+  ti.style.left=(q[0]*W)+'px';ti.style.top=(q[1]*W)+'px';ti.style.fontSize=sizes.txt+'px';ti.style.color=color;
+  ti.style.width=Math.max(120,W-q[0]*W-8)+'px';
+  ti.dataset.x=q[0];ti.dataset.y=q[1];ti.dataset.fs=sizes.txt/W;ti.dataset.c=color;
+  ti.value='';ti.hidden=false;ti.focus();
+});
+$('ti').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();closeTi()}});
+$('ti').addEventListener('blur',closeTi);
+function isShape(t){return t==='line'||t==='rect'||t==='oval'||t==='hl'}
+cv.addEventListener('pointerdown',function(e){
+  if(!data)return;
+  if(e.pointerType==='pen')penSeen=true;
+  if(e.pointerType==='touch'&&penSeen)return;
+  if(tool==='txt')return;
+  if(tool==='stk'){e.preventDefault();var q=pt(e);commit({t:'stk',g:sticker,x:+q[0].toFixed(4),y:+q[1].toFixed(4),sz:+(sizes.stk/W).toFixed(5)});var L=strokes();drawS(L[L.length-1]);$('pn').hidden=true;$('pb').setAttribute('aria-expanded','false');return}
+  e.preventDefault();cv.setPointerCapture(e.pointerId);
+  $('pn').hidden=true;$('pb').setAttribute('aria-expanded','false');
+  drawing={t:tool,c:color,w:sizes[tool],e:tool==='er',f:fill,p:[pt(e)],id:e.pointerId};
+  if(!isShape(tool))dot(drawing);
+});
+cv.addEventListener('pointermove',function(e){
+  if(!drawing||e.pointerId!==drawing.id)return;
+  e.preventDefault();
+  var ev=e.getCoalescedEvents?e.getCoalescedEvents():[e];if(!ev.length)ev=[e];
+  if(isShape(drawing.t)){
+    ev.forEach(function(x){if(drawing.t==='hl')drawing.p.push(pt(x));else drawing.p[1]=pt(x)});
+    redraw();shape(drawing,drawing.t);return;
+  }
+  ev.forEach(function(x){drawing.p.push(pt(x));if(drawing.p.length>1)seg(drawing,drawing.p.length-1)});
+});
+function end(e){
+  if(!drawing||(e&&e.pointerId!==drawing.id))return;
+  var s=drawing;drawing=null;
+  if(isShape(s.t)&&s.p.length<2){redraw();return}
+  if(!data.pages[cur])data.pages[cur]=[];
+  s.p=s.p.map(function(q){return[+q[0].toFixed(4),+q[1].toFixed(4),+q[2].toFixed(2)]});
+  delete s.id;data.pages[cur].push(s);save();
+}
+cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+
+function sync(){
+  document.querySelectorAll('[data-t]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-t')===tool)});
+  document.querySelectorAll('.sw').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-c')===color)});
+  $('fl').setAttribute('aria-pressed',fill);
+  document.querySelectorAll('.sk').forEach(function(b){b.setAttribute('aria-pressed',tool==='stk'&&b.textContent===sticker)});
+  $('sl').value=sizes[tool];
+  var d=Math.min(44,Math.max(3,sizes[tool])),pv=$('pv').firstChild;pv.style.width=pv.style.height=d+'px';pv.style.background=tool==='er'?'#888':color;pv.style.opacity=tool==='hl'?.4:1;
+  $('cd').style.background=color;$('cc').value=color;
+}
+COLS.forEach(function(c){var b=document.createElement('button');b.className='sw';b.setAttribute('data-c',c);b.style.background=c;b.setAttribute('aria-label','रंग '+c);
+  b.onclick=function(){color=c;if(tool==='er')tool='pen';sync()};$('pl').appendChild(b)});
+STK.forEach(function(g){var b=document.createElement('button');b.className='sk';b.textContent=g;b.setAttribute('aria-label','स्टिकर '+g);b.onclick=function(){sticker=g;tool='stk';sync()};$('sk').appendChild(b)});
+document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){if(!data.paper)data.paper={};data.paper[cur]=b.getAttribute('data-p');applyPaper();save()}});
+document.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){tool=b.getAttribute('data-t');sync()}});
+$('sl').oninput=function(){sizes[tool]=+this.value;sync()};
+$('fl').onclick=function(){fill=!fill;sync()};
+$('cc').oninput=function(){color=this.value;if(tool==='er')tool='pen';sync()};
+$('pb').onclick=function(){var h=$('pn').hidden;$('pn').hidden=!h;this.setAttribute('aria-expanded',h)};
+$('un').onclick=function(){var a=data.pages[cur];if(a&&a.length){a.pop();redraw();save()}};
+var clT=0;
+$('cl').onclick=function(){
+  var b=this;
+  if(b.dataset.arm){clearTimeout(clT);delete b.dataset.arm;b.textContent='साफ़';data.pages[cur]=[];redraw();save();return}
+  b.dataset.arm=1;b.textContent='पक्का?';clT=setTimeout(function(){delete b.dataset.arm;b.textContent='साफ़'},3000);
+};
+$('prev').onclick=function(){shift(-1)};$('next').onclick=function(){shift(1)};
+$('dlabel').onclick=function(){var j=$('jump');if(j.showPicker){try{j.showPicker();return}catch(e){}}j.focus();j.click()};
+$('jump').onchange=function(){if(this.value){closeTi();cur=this.value;showDate()}};
+
+function lock(){
+  closeTi();save(true);key=null;data=null;ctx.clearRect(0,0,W,H);
+  $('pw').value='';$('pw2').value='';$('msg').textContent='';initLock();$('lock').classList.add('on');
+}
+function initLock(){
+  var v=null;try{v=localStorage.getItem(KEY)}catch(e){}
+  setup=!v;$('pw2').hidden=!setup;
+  $('lp').textContent=setup?'पहली बार: एक पासवर्ड बनाइए। भूल गए तो पन्ने कभी नहीं खुलेंगे।':'पासवर्ड डालकर खोलिए';
+  $('go').textContent=setup?'पासवर्ड बनाएँ':'खोलें';
+}
+function start(){$('lock').classList.remove('on');cur=iso(new Date());size();showDate()}
+$('lf').addEventListener('submit',function(e){
+  e.preventDefault();var pw=$('pw').value,m=$('msg');m.style.color='';m.textContent='';
+  if(!window.crypto||!crypto.subtle){m.textContent='यह ब्राउज़र सुरक्षित लॉक नहीं चला सकता।';return}
+  if(setup){
+    if(pw.length<4){m.textContent='पासवर्ड कम से कम 4 अक्षर का रखिए।';return}
+    if(pw!==$('pw2').value){m.textContent='दोनों पासवर्ड मेल नहीं खाते।';return}
+    salt=crypto.getRandomValues(new Uint8Array(16));
+    derive(pw,salt).then(function(k){key=k;data={pages:{}};return seal()}).then(start);
+  }else{
+    var v=JSON.parse(localStorage.getItem(KEY));salt=unb(v.s);
+    derive(pw,salt).then(function(k){
+      return crypto.subtle.decrypt({name:'AES-GCM',iv:unb(v.i)},k,unb(v.d)).then(function(buf){
+        key=k;data=JSON.parse(dec.decode(buf));if(!data.pages)data.pages={};start()})
+    }).catch(function(){m.textContent='पासवर्ड ग़लत है।'});
+  }
+});
+$('lk').onclick=lock;
+var hid=0;
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hid=Date.now();save(true)}
+  else if(key&&Date.now()-hid>30000)lock();
+});
+window.addEventListener('resize',function(){if(data)size()});
+function toast(m){var b=$('bk'),o=b.dataset.o||b.textContent;b.dataset.o=o;b.textContent=m;setTimeout(function(){b.textContent=o},2500)}
+$('bk').onclick=function(){
+  if(!key)return;
+  seal().then(function(){
+    var v=null;try{v=localStorage.getItem(KEY)}catch(e){}
+    if(!v){toast('बैकअप नहीं बन सका');return}
+    var blob=new Blob([v],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download='meri-diary-backup-'+iso(new Date())+'.json';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+    toast('बैकअप डाउनलोड हो गया');
+  });
+};
+var rsArm=0;
+$('rs').onclick=function(){
+  var b=this,m=$('msg'),has=false;try{has=!!localStorage.getItem(KEY)}catch(e){}
+  if(has&&!rsArm){rsArm=1;b.textContent='इससे अभी की डायरी मिट जाएगी। पक्का?';setTimeout(function(){rsArm=0;b.textContent='बैकअप से वापस लाएँ'},4000);return}
+  rsArm=0;b.textContent='बैकअप से वापस लाएँ';$('rf').value='';$('rf').click();
+};
+$('rf').onchange=function(){
+  var f=this.files&&this.files[0],m=$('msg');if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var o=JSON.parse(r.result);
+      if(!o||!o.s||!o.i||!o.d)throw 0;
+      unb(o.s);unb(o.i);unb(o.d);
+      localStorage.setItem(KEY,JSON.stringify({s:o.s,i:o.i,d:o.d}));
+      $('pw').value='';$('pw2').value='';initLock();
+      m.style.color='#8FD0D8';m.textContent='बैकअप वापस आ गया। अपना पुराना पासवर्ड डालिए।';
+    }catch(e){m.style.color='';m.textContent='यह फ़ाइल डायरी का बैकअप नहीं लगती।'}
+  };
+  r.readAsText(f);
+};
+initLock();sync();
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
+})();
+</script>
+</body>
+</html>
